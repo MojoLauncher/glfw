@@ -113,6 +113,7 @@ typedef struct _GLFWlibraryAndroid
     double          xcursor;
     double          ycursor;
     _GLFWwindow*    focusedWindow;
+    GLFWbool        windowVisible;
 } _GLFWlibraryAndroid;
 
 typedef struct _GLFWcursorAndroid

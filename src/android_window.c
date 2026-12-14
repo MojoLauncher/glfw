@@ -59,7 +59,7 @@
 #define GLFW_ANDROID_EVENT_TYPE_JOYSTICK_STATE 6
 
 #define FLAG_MOUSE_POS (1 >> 0)
-#define FLAG_APP_FOCUS (1 >> 1)
+#define FLAG_APP_VISIBILITY (1 >> 1)
 
 static _GLFWwindow *surfaceOwner = NULL;
 static _Atomic GLFWbool surfaceDestroyed = true;
@@ -269,6 +269,10 @@ static inline void android_send_event(input_event_t *ev) {
 static void push_flag_events() {
     if((update_flags & FLAG_MOUSE_POS) != 0) {
         _glfwInputCursorPos(surfaceOwner, _glfw.android.xcursor, _glfw.android.ycursor);
+    }
+    if((update_flags & FLAG_APP_VISIBILITY) != 0) {
+        if(_glfw.android.windowVisible) _glfwShowWindowAndroid(surfaceOwner);
+        else _glfwHideWindowAndroid(surfaceOwner);
     }
     update_flags = 0;
 }
@@ -1536,8 +1540,8 @@ Java_git_artdeell_dnbootstrap_glfw_GLFW_nativeSetWindowAttribs(JNIEnv *env, jcla
             surfaceOwner->android.hovered = value ? GLFW_TRUE : GLFW_FALSE;
             break;
         case GLFW_VISIBLE:
-            if(value) _glfwShowWindowAndroid(surfaceOwner);
-            else _glfwHideWindowAndroid(surfaceOwner);
+            _glfw.android.windowVisible = value ? GLFW_TRUE : GLFW_FALSE;
+            update_flags |= FLAG_APP_VISIBILITY;
             break;
         default:
             _glfwInputError(GLFW_INVALID_ENUM, "Unsupported window attribute");
